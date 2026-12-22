@@ -1,0 +1,54 @@
+各依頼の開始時に C:/Users/fkass/.agents/rules/common.md を読み、役割分担と文体の指定に従ってください。委任された担当は再委任しません。
+
+# Kotodama 開発ルール（AGENTS.md）
+
+本ドキュメントは `kotodama` リポジトリで作業するすべての AI エージェントが厳守すべき固有の開発ルールを定義します。
+
+## 必須開発ルール
+
+### 1. 仕様とスコープ確認
+
+- 作業着手前に必ず以下の仕様書を確認してください。
+  - [app-specs/README.md](./app-specs/README.md)
+  - [app-specs/07-art-style-and-feature-matrix.md](./app-specs/07-art-style-and-feature-matrix.md)
+- 各機能の **`[MVP]` / `[Phase 2]` / `[検討候補]`** の区分を厳守し、スコープ外の機能を先走って実装しないでください。
+- 初回 MVP は完全無料版として公開し、Apple IAP / RevenueCat 課金は `[Phase 2]` で追加します。
+
+### 2. 細かい単位での分割コミット（Scoped Atomic Commits）
+
+- 複数の変更を 1 つのコミットに詰め込まないでください。
+- パッケージや責務の単位（`shared` / `api` / `mobile` / `docs` / ルート設定など）で論理的に細かく分割してコミットしてください。
+- コミットメッセージは **Conventional Commits** 形式（例: `feat(api): ...`, `fix(mobile): ...`, `docs: ...`, `chore: ...`）に従ってください。
+- Claude（`light` / `build` / `complex` 担当）が実装・修正をコミットする際は、GitHub の Contributors に Claude が記録されるよう、コミットメッセージ末尾に `Co-Authored-By` トレーラー（例: `Co-Authored-By: Claude <noreply@anthropic.com>`）を必ず付与してください。
+
+### 3. Issue 先行 → ブランチ → PR フロー
+
+- 初回構築以降の機能追加・変更・修正において、`main` ブランチへの直接コミットは禁止します。
+- 必ず先に GitHub Issue（`.github/ISSUE_TEMPLATE/feature_request.yml` 準拠）を作成し、概要・対象区分・対象パッケージ・受入条件を詳細に記載してください。
+- 作業用ブランチを作成して実装し、Pull Request を通じて `main` へ統合してください。
+
+### 4. 画面作成・UI 変更時の Claude Artifact 必須化
+
+- 新しい画面の作成、または UI 構成・画面動線の変更を行う場合は、本実装に入る前に必ず以下の手順を踏んでください。
+  1. **Claude（`build` / `complex` 担当）** で画面用 Artifact（ワイヤーフレーム／プロトタイプの HTML・JSX 等）を `app-specs/wireframes/` 配下に生成する。
+  2. 生成したファイルパスと変更概要を該当する GitHub Issue に追記・紐付けする。
+  3. Issue への紐付け完了後に、本実装および PR 作成へ進む。
+
+### 5. ラベル付与 ＆ GitHub Projects 連携
+
+- Issue および PR を作成する際は、必ず以下のラベルを適切に付与してください。
+  - **汎用ラベル**: `type:*`, `area:*`, `phase:*`
+  - **アプリ固有ラベル**: `pixel-art`, `scenario`, `ai-judge`, `battle-negotiation`, `kotodama-book`, `ui-artifact`
+- GitHub Project（カンバン）を作成した後は、作成した Issue / PR を必ず対象の Project にも追加してください。
+
+### 6. PR 提出前の必須検証
+
+- PR を提出する前に、必ず以下の基本検証を通過させてください。
+  - `npm run typecheck`
+  - `npm test`
+- 変更範囲に応じて、以下の追加検証も実施してください。
+  - `apps/mobile` 変更時:
+    - `npm exec -w apps/mobile -- expo install --check`
+    - `npm exec -w apps/mobile -- expo export --platform ios --output-dir dist`
+  - `apps/api` 変更時:
+    - `npm exec -w apps/api -- wrangler deploy --dry-run --outdir dist`
