@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "name": "Kotodama",
+    "slug": "kotodama",
+    "version": "0.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "bundleIdentifier": "com.kasshii28.kotodama"
+    }
+  }
+}
