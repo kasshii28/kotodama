@@ -1,0 +1,63 @@
+name: 機能追加
+description: 機能追加の内容を PR 作成前に詳しく記載します
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        機能追加は、PR を作成する前にこの Issue を詳しく記載してください。
+        画面作成や UI 変更を伴う場合は、Claude で画面用 Artifact（ワイヤーフレームの HTML / JSX など）を作成し、この Issue に追加してパスを記載することが必須です。
+  - type: textarea
+    id: summary
+    attributes:
+      label: 概要
+      description: 何を、なぜ追加するのかを具体的に記載してください。
+    validations:
+      required: true
+  - type: dropdown
+    id: phase
+    attributes:
+      label: 対象区分
+      options:
+        - "[MVP]"
+        - "[Phase 2]"
+    validations:
+      required: true
+  - type: checkboxes
+    id: packages
+    attributes:
+      label: 対象パッケージ
+      options:
+        - label: apps/mobile
+        - label: apps/api
+        - label: packages/shared
+        - label: リポジトリ共通（ルート設定など）
+  - type: dropdown
+    id: ui_change
+    attributes:
+      label: 画面作成・UI 変更の有無
+      description: 「あり」の場合は、次の欄に Artifact を記載することが必須です。
+      options:
+        - あり（画面用 Artifact を作成して記載する）
+        - なし
+    validations:
+      required: true
+  - type: textarea
+    id: artifact
+    attributes:
+      label: 画面 Artifact のファイルパスと内容
+      description: Claude で作成した Artifact のファイルパスと、画面の内容を記載してください。UI 変更がない場合は「なし」と記載してください。
+      placeholder: "例: app-specs/wireframes/AppWireframe.jsx（対象画面と変更点）"
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 受入条件
+      description: 完了と判断できる条件を箇条書きで記載してください。
+      placeholder: |
+        - [ ] 条件 1
+        - [ ] 条件 2
+    validations:
+      required: true
