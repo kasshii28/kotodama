@@ -1,0 +1,35 @@
+changelog:
+  categories:
+    - title: ドット絵
+      labels:
+        - pixel-art
+    - title: シナリオ
+      labels:
+        - scenario
+    - title: AI判定
+      labels:
+        - ai-judge
+    - title: バトル・交渉
+      labels:
+        - battle-negotiation
+    - title: ことだまの書
+      labels:
+        - kotodama-book
+    - title: 新機能
+      labels:
+        - "type:feat"
+    - title: バグ修正
+      labels:
+        - "type:fix"
+    - title: ドキュメント
+      labels:
+        - "type:docs"
+    - title: リファクタリング
+      labels:
+        - "type:refactor"
+    - title: 雑務
+      labels:
+        - "type:chore"
+    - title: その他の変更
+      labels:
+        - "*"
