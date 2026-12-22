@@ -89,17 +89,20 @@ npm exec -w apps/api -- wrangler deploy --dry-run --outdir dist
 
 本リポジトリでは、品質維持と仕様逸脱防止のため以下のフローを徹底します。
 
-1. **Issue 先行**: 機能追加・変更・修正は必ず先に GitHub Issue（`.github/ISSUE_TEMPLATE/feature_request.yml` 準拠）を作成します。
+1. **Issue 先行と変更規模に応じた Sub-issues 分割運用**: 機能追加・変更・修正は必ず先に GitHub Issue（`.github/ISSUE_TEMPLATE/feature_request.yml` 準拠）を作成します。すべての作業で一律に子 Issue を作るのではなく、**変更規模と責務の大きさに応じて判断**します。
+   - **変更規模が大きい場合**（複数機能の組み合わせ、パッケージ横断、画面 Artifact 更新＋画面実装＋ロジックなど、1 PR にすると変更が大きくなりすぎる場合）: 大きな機能単位（現在起票済みの `#3`〜`#9` など）は **親 Issue（`epic` ラベル、`[Epic]` 接頭辞）** として管理し、親 Issue に対して直接巨大な PR を作成することは禁止します。GitHub 公式の **Sub-issues 機能**（REST API: `gh api --method POST repos/kasshii28/kotodama/issues/<親番号>/sub_issues -F sub_issue_id=<子Issueの数値ID>`）を用いて、単一責務・レビューしやすい小さな変更規模の **子 Issue** に分割し、**`1 子 Issue = 1 小 PR`** の原則で `develop` 宛に小さな PR を出します。
+   - **変更規模が小さい・単一責務でそのまま 1 つの小さな PR に収まる場合**（単一の小機能追加、バグ修正、設定・ドキュメント更新など）: 子 Issue は作らず、その Issue 単体に対してそのまま PR を出して完結させます。
+   - 親 Issue からの子 Issue 作成は **Just-in-Time 方式**を基本とします（まず Step 1 の親 `#3` を子 `#10`〜`#13` に分解済みとし、後続の親 `#4`〜`#9` は各 Step に着手する直前に、その時点の最新コード構造に合わせて子 Issue へ分解します）。
    - 既定ブランチが `main` のため、`develop` 宛の PR 本文に `Closes #<番号>` を記載してもマージ時に Issue は自動終了しません（`main` 統合時に自動終了するか、必要に応じて手動管理します）。
 2. **ラベル分類と Project 連携**: Issue / PR 作成時は以下のラベルを適切に付与し、GitHub Project へ追加します。
-   - **汎用ラベル**: `type:*`, `area:*`, `phase:*`
+   - **汎用ラベル**: `epic`（親 Issue 用）, `type:*`, `area:*`, `phase:*`
    - **アプリ固有ラベル**: `pixel-art`, `scenario`, `ai-judge`, `battle-negotiation`, `kotodama-book`, `ui-artifact`
 3. **UI Artifact 作成（画面・UI 変更時）**: 新規画面や UI 構成・動線の変更を行う場合は、本実装前に Claude で画面用 Artifact を `app-specs/wireframes/` 配下に作成し、Issue に紐付けます。
 4. **細かい分割コミット**: 変更はパッケージ・責務単位で小さく論理的に分割してコミットします（Conventional Commits 形式）。
 5. **ブランチ戦略とマージ方法**:
-   - **通常開発（`develop` 起点）**: `develop` から `feat/*` / `fix/*` / `chore/*` ブランチを作成し、`develop` 宛の PR を **Squash and merge** で統合します。
-   - **リリース統合（`develop` → `main`）**: `apps/mobile/app.json` の `expo.version` を上げたうえで、`develop` → `main` の PR を **Create a merge commit** で統合します。Squash すると `develop` と `main` の共通祖先が断絶し、次回以降の統合や同期で重複差分・コンフリクトが発生するため **Squash は禁止** です。
-   - **緊急修正（`main` 起点 `hotfix/*`）**: `main` から `hotfix/*` ブランチを作成し、`apps/mobile/app.json` の `expo.version` を上げて `main` へ統合した後、`main` → `develop` へ **Create a merge commit** で取り戻します。
+   - **通常開発（`develop` 起点）**: `develop` から `feat/*` / `fix/*` / `chore/*` ブランチを作成し、`develop` 宛の PR を提出します。作業ブランチ内で細かく分けたコミット履歴および Claude の `Co-Authored-By`（Contributors 反映）をそのまま保持できるよう、`develop` 宛の日常 PR でも **通常の Merge Commit（GitHub の標準 `Merge pull request` ボタン / Create a merge commit）を標準・推奨** とします（1 コミットのみの軽微 PR 等での Squash Merge も許容します）。
+   - **リリース統合（`develop` → `main`）**: `apps/mobile/app.json` の `expo.version` を上げたうえで、`develop` → `main` の PR を **通常の Merge Commit（Create a merge commit）必須** で統合します。Squash すると `develop` と `main` の共通祖先が断絶し、次回以降の統合や同期で重複差分・コンフリクトが発生するため **Squash Merge は禁止** です。
+   - **緊急修正（`main` 起点 `hotfix/*`）**: `main` から `hotfix/*` ブランチを作成し、`apps/mobile/app.json` の `expo.version` を上げて `main` へ統合した後、共通祖先を維持して次回コンフリクトを防ぐため、`main` → `develop` へ **通常の Merge Commit（Create a merge commit）必須（Squash Merge 禁止）** で取り戻します。
 6. **CI と GitHub Releases 自動発行**:
    - `develop` および `main` の両ブランチに対する PR / push で CI（Node.js 24 上での上記検証コマンド群）を実行します。
    - `main` への push に対する CI 検証が成功した **同一 SHA** に限り、GitHub Releases を自動発行します。
