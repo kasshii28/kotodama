@@ -23,9 +23,12 @@
 
 ### 3. Issue 先行 → ブランチ → PR フロー
 
-- 初回構築以降の機能追加・変更・修正において、`main` ブランチへの直接コミットは禁止します。
+- 初回構築以降の機能追加・変更・修正において、`main` および `develop` ブランチへの直接コミットは禁止します。
 - 必ず先に GitHub Issue（`.github/ISSUE_TEMPLATE/feature_request.yml` 準拠）を作成し、概要・対象区分・対象パッケージ・受入条件を詳細に記載してください。
-- 作業用ブランチを作成して実装し、Pull Request を通じて `main` へ統合してください。
+- **通常開発（`develop` 起点）**: `develop` から `feat/*` / `fix/*` / `chore/*` ブランチを作成して実装し、`develop` 宛の Pull Request を **Squash and merge** で統合してください。
+- **リリース統合（`develop` → `main`）**: リリース時は `apps/mobile/app.json` の `expo.version` を上げたうえで、`develop` → `main` の Pull Request を **Create a merge commit** で統合してください。Squash すると `develop` と `main` の共通祖先が断絶し、次回以降の統合や同期で同一変更の重複差分・コンフリクトが発生するため、**Squash は禁止**します。
+- **緊急修正（`main` 起点 `hotfix/*`）**: 緊急修正は `main` から `hotfix/*` ブランチを作成し、`apps/mobile/app.json` の `expo.version` を上げて `main` へ統合してください。`main` 統合後は、必ず `main` → `develop` へ **Create a merge commit** で取り戻してください。
+- **CI と自動リリース**: `develop` / `main` 両ブランチの PR および push で CI が実行されます。GitHub Releases は、`main` への push に対する CI 検証が成功した**同一 SHA** に対してのみ自動発行されます。
 
 ### 4. 画面作成・UI 変更時の Claude Artifact 必須化
 
@@ -49,6 +52,7 @@
 - 変更範囲に応じて、以下の追加検証も実施してください。
   - `apps/mobile` 変更時:
     - `npm exec -w apps/mobile -- expo install --check`
+    - `npm exec -w apps/mobile -- expo config --type public`
     - `npm exec -w apps/mobile -- expo export --platform ios --output-dir dist`
   - `apps/api` 変更時:
     - `npm exec -w apps/api -- wrangler deploy --dry-run --outdir dist`
