@@ -1,4 +1,3 @@
-import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -25,16 +24,11 @@ function Check({
   );
 }
 
+// 同意するとルートレイアウトのガードが解除され、(tabs) へ自動で切り替わる。
 export default function Onboarding() {
-  const router = useRouter();
   const [isAdult, setIsAdult] = useState(false);
   const [agreesToAi, setAgreesToAi] = useState(false);
   const ready = isAdult && agreesToAi;
-
-  const start = () => {
-    completeOnboarding();
-    router.replace('/(tabs)');
-  };
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -52,8 +46,13 @@ export default function Onboarding() {
         <Text style={textStyles.label}>
           ゲストのデータは、アプリを削除したり端末を変えたりすると失われます。
         </Text>
-        <Button label="ゲストではじめる" variant="fill" disabled={!ready} onPress={start} />
-        <Button label="Appleでサインイン（仮）" disabled={!ready} onPress={start} />
+        <Button
+          label="ゲストではじめる"
+          variant="fill"
+          disabled={!ready}
+          onPress={completeOnboarding}
+        />
+        <Button label="Appleでサインイン（仮）" disabled={!ready} onPress={completeOnboarding} />
       </Screen>
     </SafeAreaView>
   );

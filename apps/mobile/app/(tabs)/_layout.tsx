@@ -1,13 +1,9 @@
-import { Redirect } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 import { Text } from 'react-native';
-import { isOnboarded } from '../../components/session';
 
+// ネイティブタブ（expo-router/native-tabs）ではなく JS タブを使う。仕様（app-specs）上の指定はない。
+// 骨格の仮アイコン（絵文字の React 要素）をそのまま表示でき、見た目も自前で調整できるため。
 export default function TabsLayout() {
-  if (!isOnboarded()) {
-    return <Redirect href="/onboarding" />;
-  }
-
   return (
     <Tabs>
       <Tabs.Screen name="index" options={{ title: 'ギルド', tabBarIcon: () => <Text>🏰</Text> }} />
