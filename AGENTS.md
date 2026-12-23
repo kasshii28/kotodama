@@ -35,12 +35,31 @@
 - **緊急修正（`main` 起点 `hotfix/*`）**: 緊急修正は `main` から `hotfix/*` ブランチを作成し、`apps/mobile/app.json` の `expo.version` を上げて `main` へ統合してください。`main` 統合後は、共通祖先を維持して次回コンフリクトを防ぐため、必ず `main` → `develop` へ **通常の Merge Commit（Create a merge commit）必須（Squash Merge 禁止）** で取り戻してください。
 - **CI と自動リリース**: `develop` / `main` 両ブランチの PR および push で CI が実行されます。GitHub Releases は、`main` への push に対する CI 検証が成功した**同一 SHA** に対してのみ自動発行されます。
 
-### 4. 画面作成・UI 変更時の Claude Artifact 必須化
+### 4. GitHub Issue Artifacts（`Add artifact`）登録 ＆ 画面作成・UI 変更時の必須手順
 
-- 新しい画面の作成、または UI 構成・画面動線の変更を行う場合は、本実装に入る前に必ず以下の手順を踏んでください。
-  1. **Claude（`build` / `complex` 担当）** で画面用 Artifact（ワイヤーフレーム／プロトタイプの HTML・JSX 等）を `app-specs/wireframes/` 配下に生成する。
-  2. 生成したファイルパスと変更概要を該当する GitHub Issue に追記・紐付けする。
-  3. Issue への紐付け完了後に、本実装および PR 作成へ進む。
+- Issue を作成・着手する際は、Issue 本文への記載だけでなく、**必ず GitHub ネイティブの Issue Artifacts（`Add artifact` セクション）に登録**してください。
+  1. **全 Issue 共通（必須）**:
+     - **タイトル（`name`）**: **`仕様`**（`type: "generic"`、Markdown 形式）
+     - **内容**: その Issue の目的・実装方針・対象ファイル・仕様詳細・受入基準をまとめた仕様書を登録します。方針変更時は新規追加ではなく `PATCH` で上書き更新し、GitHub の Artifact バージョン履歴を残してください。
+  2. **画面作成・UI 変更がある Issue（追加必須）**:
+     - **タイトル（`name`）**: **`画面仕様`**（`type: "embedded_html"`、外部 CDN 非依存の自己完結型 HTML）
+     - **内容**: 新しい画面の作成、または UI 構成・画面動線の変更を行う場合は、本実装に入る前に **Claude（`build` / `complex` 担当）** でワイヤーフレーム／画面プロトタイプを作成・更新し（リポジトリ側の `app-specs/wireframes/` と同期）、該当 Issue の Artifacts に `画面仕様` として登録（既存がある場合は `PATCH` でバージョン更新）してから本実装および PR 作成へ進んでください。
+     - ※ GitHub の `embedded_html` サンドボックスでそのままプレビューできるよう、生の JSX ではなく単体で動作する自己完結型 HTML を登録してください。
+- **REST API コマンド例（`gh` CLI のバージョンに依存せず確実に動作する公式 REST API / 標準入力 `--input -` で JSON を渡す方法）**:
+  - **作成**:
+    ```bash
+    gh api -X POST -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2026-03-10" repos/kasshii28/kotodama/issues/<番号>/artifacts --input -
+    ```
+    - JSON キー: `name`, `type`（`"generic"` または `"embedded_html"`）, `body`
+  - **一覧確認**:
+    ```bash
+    gh api -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2026-03-10" repos/kasshii28/kotodama/issues/<番号>/artifacts
+    ```
+  - **バージョン更新**:
+    ```bash
+    gh api -X PATCH -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2026-03-10" repos/kasshii28/kotodama/issues/<番号>/artifacts/<artifact_number> --input -
+    ```
+    - JSON キー: `name`, `body`
 
 ### 5. ラベル付与 ＆ GitHub Projects 連携
 

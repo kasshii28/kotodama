@@ -97,7 +97,9 @@ npm exec -w apps/api -- wrangler deploy --dry-run --outdir dist
 2. **ラベル分類と Project 連携**: Issue / PR 作成時は以下のラベルを適切に付与し、GitHub Project へ追加します。
    - **汎用ラベル**: `epic`（親 Issue 用）, `type:*`, `area:*`, `phase:*`
    - **アプリ固有ラベル**: `pixel-art`, `scenario`, `ai-judge`, `battle-negotiation`, `kotodama-book`, `ui-artifact`
-3. **UI Artifact 作成（画面・UI 変更時）**: 新規画面や UI 構成・動線の変更を行う場合は、本実装前に Claude で画面用 Artifact を `app-specs/wireframes/` 配下に作成し、Issue に紐付けます。
+3. **GitHub Issue Artifacts（`Add artifact`）の登録必須**: Issue を作成・着手する際は、Issue 本文への記載だけでなく、**必ず GitHub ネイティブの Issue Artifacts（`Add artifact` セクション）に登録**します。
+   - **全 Issue 共通（必須）**: タイトル **`仕様`**（`type: "generic"`、Markdown 形式）として、目的・実装方針・対象ファイル・仕様詳細・受入基準をまとめた仕様書を登録します。方針変更時は新規追加ではなく `PATCH` で上書き更新し、バージョン履歴を残します。
+   - **画面作成・UI 変更がある Issue（追加必須）**: タイトル **`画面仕様`**（`type: "embedded_html"`、外部 CDN 非依存の自己完結型 HTML）として、本実装前に **Claude（`build` / `complex` 担当）** でワイヤーフレーム／画面プロトタイプを作成・更新し（`app-specs/wireframes/` と同期）、該当 Issue の Artifacts に登録（既存時は `PATCH` でバージョン更新）してから本実装・PR 作成へ進みます（GitHub の `embedded_html` サンドボックスでプレビューできるよう、生の JSX ではなく単体で動作する自己完結型 HTML を登録します）。
 4. **細かい分割コミット**: 変更はパッケージ・責務単位で小さく論理的に分割してコミットします（Conventional Commits 形式）。
 5. **ブランチ戦略とマージ方法**:
    - **通常開発（`develop` 起点）**: `develop` から `feat/*` / `fix/*` / `chore/*` ブランチを作成し、`develop` 宛の PR を提出します。作業ブランチ内で細かく分けたコミット履歴および Claude の `Co-Authored-By`（Contributors 反映）をそのまま保持できるよう、`develop` 宛の日常 PR でも **通常の Merge Commit（GitHub の標準 `Merge pull request` ボタン / Create a merge commit）を標準・推奨** とします（1 コミットのみの軽微 PR 等での Squash Merge も許容します）。
