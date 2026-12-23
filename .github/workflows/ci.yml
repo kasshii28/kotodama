@@ -33,6 +33,7 @@ jobs:
             "$@" 2>&1 | tee -a "$LOG_FILE"
           }
           run_step "npm ci" npm ci
+          run_step "npm run lint" npm run lint
           run_step "npm run typecheck" npm run typecheck
           run_step "npm test" npm test
           run_step "expo install --check" npm exec -w apps/mobile -- expo install --check

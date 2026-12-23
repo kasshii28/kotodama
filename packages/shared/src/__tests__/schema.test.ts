@@ -16,7 +16,11 @@ const judgment = {
   tip_ja: '短く理由を伝えられています。',
 };
 
-const request = { nodeId: 'ep01-negotiation-1', transcript: ' We have medicine. ', attemptId: 'a1' };
+const request = {
+  nodeId: 'ep01-negotiation-1',
+  transcript: ' We have medicine. ',
+  attemptId: 'a1',
+};
 
 describe('TurnJudgmentSchema', () => {
   it('正常な判定結果を受け付ける', () => {
@@ -28,7 +32,9 @@ describe('TurnJudgmentSchema', () => {
   });
 
   it.each([0, 4, 1.5])('naturalness_tier=%s を拒否する', (tier) => {
-    expect(TurnJudgmentSchema.safeParse({ ...judgment, naturalness_tier: tier }).success).toBe(false);
+    expect(TurnJudgmentSchema.safeParse({ ...judgment, naturalness_tier: tier }).success).toBe(
+      false,
+    );
   });
 });
 
