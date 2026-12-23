@@ -3,6 +3,7 @@ name: CI
 on:
   pull_request:
     branches: [develop, main]
+    types: [opened, synchronize, ready_for_review, reopened]
   push:
     branches: [develop, main]
 
@@ -20,13 +21,122 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
-      - run: npm run typecheck
-      - run: npm test
-      - run: npm exec -w apps/mobile -- expo install --check
-      - run: npm exec -w apps/mobile -- expo config --type public
-      - run: npm exec -w apps/mobile -- expo export --platform ios --output-dir dist
-      - run: npm exec -w apps/api -- wrangler deploy --dry-run --outdir dist
+      - name: Run verification suite
+        shell: bash --noprofile --norc -eo pipefail {0}
+        run: |
+          LOG_FILE="/tmp/ci-verify.log"
+          : > "$LOG_FILE"
+          run_step() {
+            local label="$1"
+            shift
+            echo "===== [STEP] $label =====" | tee -a "$LOG_FILE"
+            "$@" 2>&1 | tee -a "$LOG_FILE"
+          }
+          run_step "npm ci" npm ci
+          run_step "npm run typecheck" npm run typecheck
+          run_step "npm test" npm test
+          run_step "expo install --check" npm exec -w apps/mobile -- expo install --check
+          run_step "expo config --type public" npm exec -w apps/mobile -- expo config --type public
+          run_step "expo export --platform ios" npm exec -w apps/mobile -- expo export --platform ios --output-dir dist
+          run_step "wrangler deploy --dry-run" npm exec -w apps/api -- wrangler deploy --dry-run --outdir dist
+      - name: Save failure log for Claude investigation
+        if: failure() && github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          tail -c 200000 /tmp/ci-verify.log > /tmp/ci-verify-tail.log || cp /tmp/ci-verify.log /tmp/ci-verify-tail.log
+      - name: Upload failure log artifact
+        if: failure() && github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-verify-failure-log-${{ github.run_attempt }}
+          path: /tmp/ci-verify-tail.log
+          retention-days: 1
+          if-no-files-found: ignore
+
+  claude-after-ci:
+    name: Claude Post-CI Review & Failure Triage
+    needs: verify
+    if: >-
+      always() &&
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.draft == false &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor != 'dependabot[bot]' &&
+      contains(fromJSON('["success", "failure"]'), needs.verify.result)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: claude-after-ci-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+      id-token: write
+      actions: read
+    steps:
+      - name: Check Claude credentials
+        id: check_auth
+        env:
+          HAS_OAUTH: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+          HAS_API_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+        run: |
+          if [ "$HAS_OAUTH" = "true" ] || [ "$HAS_API_KEY" = "true" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::CLAUDE_CODE_OAUTH_TOKEN / ANTHROPIC_API_KEY が未設定のため CI 完了後レビューをスキップしました。"
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout repository
+        if: steps.check_auth.outputs.enabled == 'true'
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Download CI failure log (when verify failed)
+        if: steps.check_auth.outputs.enabled == 'true' && needs.verify.result == 'failure'
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: ci-verify-failure-log-${{ github.run_attempt }}
+          path: .ci-failure-logs
+
+      - name: Run Claude post-CI investigation and 4-tier inline review
+        if: steps.check_auth.outputs.enabled == 'true'
+        uses: anthropics/claude-code-action@v1
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          additional_permissions: |
+            actions: read
+          prompt: |
+            リポジトリ `${{ github.repository }}` の Pull Request #${{ github.event.pull_request.number }} について、CI（`verify` ジョブ）完了後の自動調査およびコードレビューを日本語で実施してください。
+
+            ## 今回の CI (`verify`) 実行結果
+            - **CI Status**: `${{ needs.verify.result }}`
+
+            ## 実施手順
+            1. **CI が失敗（`failure`）している場合（最優先）**:
+               - `.ci-failure-logs/ci-verify-tail.log` が存在する場合はまずそれを読み取り、存在しない場合は `mcp__github_ci__get_workflow_run_details` / `mcp__github_ci__download_job_log` を使って失敗したステップとエラー出力を確認してください。
+               - なぜ CI が落ちたのか（根本原因）と、どのファイルをどう直せば通るのか（具体的な修正案）を特定してください。
+               - PR の変更差分内に原因行がある場合は、インラインコメントツール `mcp__github_inline_comment__create_inline_comment`（`confirmed: true`）を使って該当行に直接 **`[MUST]`** ディスカッションを投稿してください。
+            2. **コード差分の 4 分類インラインレビュー（CI 成功時・失敗時とも実施）**:
+               - `AGENTS.md` および変更に関連する `app-specs/` 仕様書と、PR の差分（`git diff origin/${{ github.base_ref }}...HEAD`）を確認してください。
+               - 指摘・提案・確認事項がある場合は、必ず `mcp__github_inline_comment__create_inline_comment`（`confirmed: true`）で該当ファイルの該当行にインラインコメントを投稿し、本文の先頭に必ず以下の4分類のいずれか1つを付けてください：
+                 - **`[MUST]`** : マージ前に必須で修正すべき問題（CI 失敗原因、バグ、セキュリティ・RLS・秘密鍵露出、予算上限ロック漏れ、仕様書との明確な矛盾、クラッシュ要因）
+                 - **`[IMO]`** : 場合によっては対応した方がよい設計・保守性・エッジケース処理の推奨案（採否は作成者判断）
+                 - **`[NITS]`** : 命名、タイポ、可読性、軽微な整理など細かな改善指摘
+                 - **`[ASK]`** : 実装意図の確認や、仕様上の判断についての作成者への質問
+               - 指摘数を稼ぐための些末・自明なノイズ投稿や、既存コメントとの重複投稿は避けてください。
+            3. **PR 全体への総評コメント（最後に1件のみ `gh pr comment` で投稿）**:
+               - CI が `failure` の場合：冒頭に **「🚨 CI 失敗原因の自動調査結果」**（失敗ステップ・根本原因・具体的な修正方法）を分かりやすく記載し、続けてインライン投稿した4分類の件数サマリーを記載してください。
+               - CI が `success` の場合：インライン投稿した `[MUST]` / `[IMO]` / `[NITS]` / `[ASK]` の各件数サマリー（0件であれば「✅ CI 通過・LGTM（指摘事項なし）」）を簡潔に記載してください。
+          claude_args: >-
+            --max-turns 20
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,mcp__github_comment__update_claude_comment,mcp__github_ci__get_ci_status,mcp__github_ci__get_workflow_run_details,mcp__github_ci__download_job_log,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*),Bash(gh issue view:*),Bash(git diff:*),Bash(git log:*),Read,Grep,Glob"
 
   release:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
