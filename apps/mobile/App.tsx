@@ -23,14 +23,22 @@ export default function App() {
       <View style={[styles.stage, { width: baseWidth * unit, height: baseHeight * unit }]}>
         {Array.from({ length: baseWidth / GRID_STEP - 1 }, (_, i) => (
           <View
+            // biome-ignore lint/suspicious/noArrayIndexKey: 固定本数の格子線で、並び替えや挿入がない
             key={`v${i}`}
-            style={[styles.gridLine, { left: (i + 1) * GRID_STEP * unit, top: 0, bottom: 0, width: 1 }]}
+            style={[
+              styles.gridLine,
+              { left: (i + 1) * GRID_STEP * unit, top: 0, bottom: 0, width: 1 },
+            ]}
           />
         ))}
         {Array.from({ length: baseHeight / GRID_STEP - 1 }, (_, i) => (
           <View
+            // biome-ignore lint/suspicious/noArrayIndexKey: 固定本数の格子線で、並び替えや挿入がない
             key={`h${i}`}
-            style={[styles.gridLine, { top: (i + 1) * GRID_STEP * unit, left: 0, right: 0, height: 1 }]}
+            style={[
+              styles.gridLine,
+              { top: (i + 1) * GRID_STEP * unit, left: 0, right: 0, height: 1 },
+            ]}
           />
         ))}
         <Text style={styles.stageLabel}>

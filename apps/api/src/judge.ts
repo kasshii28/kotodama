@@ -1,8 +1,8 @@
 import {
-  TurnJudgmentSchema,
   type NegotiationNode,
   type TurnJudgeProvider,
   type TurnJudgment,
+  TurnJudgmentSchema,
 } from '@kotodama/shared';
 
 export interface ResolvedJudgment {
@@ -54,7 +54,8 @@ export async function resolveJudgment(
   if (!parsed.success) return rejected;
   const judgment = parsed.data;
 
-  const intentAllowed = judgment.intent === 'unknown' || node.allowedIntents.includes(judgment.intent);
+  const intentAllowed =
+    judgment.intent === 'unknown' || node.allowedIntents.includes(judgment.intent);
   if (
     !intentAllowed ||
     !isSubset(judgment.fulfilled_conditions, node.requiredConditions) ||

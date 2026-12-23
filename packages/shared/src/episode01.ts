@@ -47,7 +47,8 @@ export const EPISODE_01_SAMPLE: EpisodeSample = {
       requiredConditions: ['mentions_emergency_or_medicine'],
       optionalConditions: [],
       replies: {
-        gate_open: "Medicine for the village? All right, I'll open the gate. Be careful in the mist!",
+        gate_open:
+          "Medicine for the village? All right, I'll open the gate. Be careful in the mist!",
         gate_retry: 'Say that again?',
       },
       successReplyId: 'gate_open',

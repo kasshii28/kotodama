@@ -22,7 +22,19 @@ function mock({ tags = [], releases = [], tagSha = SHA, failAt } = {}) {
 const publish = (version, gh) => release({ version, sha: SHA, repo: 'owner/repo', run: gh.run });
 
 test('厳格な X.Y.Z 以外は API を呼ばず停止する', () => {
-  for (const version of ['1.0', '1.0.0.0', 'v1.0.0', '1.0.0-rc.1', '1.0.0+1', '01.0.0', '1.0.0\n', ' 1.0.0', '', undefined, 100]) {
+  for (const version of [
+    '1.0',
+    '1.0.0.0',
+    'v1.0.0',
+    '1.0.0-rc.1',
+    '1.0.0+1',
+    '01.0.0',
+    '1.0.0\n',
+    ' 1.0.0',
+    '',
+    undefined,
+    100,
+  ]) {
     const gh = mock();
     assert.throws(() => publish(version, gh), /X\.Y\.Z/, JSON.stringify(version));
     assert.equal(gh.calls.length, 0);
@@ -39,12 +51,28 @@ test('新版は対象 SHA を指定して作成する', () => {
   const gh = mock({ tags: ['v0.9.0'], releases: ['v0.9.0'] });
   assert.equal(publish('0.10.0', gh), 'created');
   assert.deepEqual(gh.created(), [
-    ['release', 'create', 'v0.10.0', '--repo', 'owner/repo', '--title', 'v0.10.0', '--generate-notes', '--target', SHA],
+    [
+      'release',
+      'create',
+      'v0.10.0',
+      '--repo',
+      'owner/repo',
+      '--title',
+      'v0.10.0',
+      '--generate-notes',
+      '--target',
+      SHA,
+    ],
   ]);
 });
 
 test('全タグの数値最大より古い版はエラー', () => {
-  for (const [version, tag] of [['0.9.0', 'v0.10.0'], ['1.0.0', 'v1.0.1'], ['9.0.0', 'v10.0.0'], ['1.0.9007199254740992', 'v1.0.9007199254740993']]) {
+  for (const [version, tag] of [
+    ['0.9.0', 'v0.10.0'],
+    ['1.0.0', 'v1.0.1'],
+    ['9.0.0', 'v10.0.0'],
+    ['1.0.9007199254740992', 'v1.0.9007199254740993'],
+  ]) {
     const gh = mock({ tags: ['v0.0.1', tag], releases: [`v${version}`] });
     assert.throws(() => publish(version, gh), /古いバージョン/, `${version} < ${tag}`);
     assert.equal(gh.created().length, 0);
