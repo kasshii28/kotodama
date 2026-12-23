@@ -6,8 +6,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        機能追加は、PR を作成する前にこの Issue を詳しく記載してください。
-        画面作成や UI 変更を伴う場合は、Claude で画面用 Artifact（ワイヤーフレームの HTML / JSX など）を作成し、この Issue に追加してパスを記載することが必須です。
+        機能追加は、PR を作成する前にこの Issue を詳しく記載し、GitHub Issue の **Add artifact（Issue Artifacts）** に成果物を登録してください。
+        - **すべての Issue（必須）**: タイトル **`仕様`**（`type: generic`、Markdown）として対象仕様・実装方針・受入基準を追加します。
+        - **画面作成・UI 変更を伴う Issue（追加必須）**: Claude で自己完結型 HTML ワイヤーフレームを作成・更新し、タイトル **`画面仕様`**（`type: embedded_html`）として Issue の `Add artifact` に追加（および `app-specs/wireframes/` と同期）してください。
   - type: textarea
     id: summary
     attributes:
@@ -37,18 +38,18 @@ body:
     id: ui_change
     attributes:
       label: 画面作成・UI 変更の有無
-      description: 「あり」の場合は、次の欄に Artifact を記載することが必須です。
+      description: 「あり」の場合は、Issue の Add artifact に「仕様」に加えて「画面仕様」（embedded_html）を登録することが必須です。
       options:
-        - あり（画面用 Artifact を作成して記載する）
-        - なし
+        - あり（Issue Artifacts に「仕様」＋「画面仕様」を登録する）
+        - なし（Issue Artifacts に「仕様」のみ登録する）
     validations:
       required: true
   - type: textarea
     id: artifact
     attributes:
-      label: 画面 Artifact のファイルパスと内容
-      description: Claude で作成した Artifact のファイルパスと、画面の内容を記載してください。UI 変更がない場合は「なし」と記載してください。
-      placeholder: "例: app-specs/wireframes/AppWireframe.jsx（対象画面と変更点）"
+      label: Issue Artifacts 登録内容と同期ファイルパス
+      description: Add artifact に登録する「仕様」（全 Issue 必須）および「画面仕様」（UI 変更時必須）の概要と、同期する app-specs/wireframes/ のパスを記載してください。
+      placeholder: "例: Issue Artifacts に「仕様」(generic) と「画面仕様」(embedded_html) を登録 / 同期先: app-specs/wireframes/index.html"
     validations:
       required: true
   - type: textarea
