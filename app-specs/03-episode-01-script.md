@@ -104,6 +104,12 @@
 | *"Watch out!"* | *"Watch out! There is a bike coming!"* | 街角・通行中 | 危ない！自転車が来るよ！ |
 | *"Stay back!"* | *"Stay back! The floor is wet."* | 店舗・安全注意 | 下がって！床が濡れています。 |
 | *"Protect the cart!"* | *"Please watch my bag for a minute."* | 空港・カフェ | 少しの間、私の荷物を見ていてください。 |
+| *"Attack it!"* | *"Try it!"* | 買い物・食事 | 試してみて！ |
+| *"Hit the wolf!"* | *"Hit the button."* | 機械の操作 | ボタンを押して。 |
+| *"Attack it from the side!"* | *"Please enter from the side."* | 施設の入口 | 横からお入りください。 |
+| *"Hit it now before it jumps!"* | *"Let's go now before it rains."* | 外出 | 雨が降る前に今行きましょう。 |
+| *"Watch out! Stay back!"* | *"Watch out! There is a bike coming!"* | 街角・通行中 | 危ない！自転車が来るよ！ |
+| *"Keep moving, get across!"* | *"Please keep moving."* | 混雑した通路 | 立ち止まらず進んでください。 |
 
 ---
 

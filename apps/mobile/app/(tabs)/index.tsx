@@ -1,4 +1,4 @@
-import { EPISODE_01_SAMPLE } from '@kotodama/shared';
+import { EPISODE_01 } from '@kotodama/shared';
 import { useRouter } from 'expo-router';
 import { Pressable, Text } from 'react-native';
 import { Button, Card, Screen, textStyles } from '../../components/ui';
@@ -17,10 +17,10 @@ export default function Guild() {
       <Text style={textStyles.label}>クエスト地図</Text>
       <Pressable
         accessibilityRole="button"
-        onPress={() => router.push(`/quest/${EPISODE_01_SAMPLE.episodeId}`)}
+        onPress={() => router.push(`/quest/${EPISODE_01.episodeId}`)}
       >
         <Card>
-          <Text style={textStyles.title}>第1話『{EPISODE_01_SAMPLE.title}』</Text>
+          <Text style={textStyles.title}>第1話『{EPISODE_01.title}』</Text>
           <Text style={textStyles.label}>選択可 ▶</Text>
         </Card>
       </Pressable>

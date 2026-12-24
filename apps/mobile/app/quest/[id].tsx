@@ -1,4 +1,4 @@
-import { calcIntegerScale, EPISODE_01_SAMPLE, PIXEL_ART_SPEC } from '@kotodama/shared';
+import { calcIntegerScale, EPISODE_01, PIXEL_ART_SPEC } from '@kotodama/shared';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { PixelRatio, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Button, Card, Screen, textStyles } from '../../components/ui';
@@ -10,7 +10,7 @@ export default function Quest() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { width } = useWindowDimensions();
 
-  if (id !== EPISODE_01_SAMPLE.episodeId) {
+  if (id !== EPISODE_01.episodeId) {
     return (
       <Screen>
         <Text style={textStyles.body}>このクエストはまだ収録されていません。</Text>
@@ -18,7 +18,7 @@ export default function Quest() {
     );
   }
 
-  const node = EPISODE_01_SAMPLE.nodes[0];
+  const node = EPISODE_01.nodes[0];
   const { width: baseWidth, height: baseHeight } = PIXEL_ART_SPEC.background;
 
   // 物理ピクセルで整数倍にし、ドットのにじみを防ぐ
@@ -29,7 +29,7 @@ export default function Quest() {
 
   return (
     <Screen>
-      <Text style={textStyles.title}>第1話『{EPISODE_01_SAMPLE.title}』</Text>
+      <Text style={textStyles.title}>第1話『{EPISODE_01.title}』</Text>
 
       <View style={[styles.stage, { width: baseWidth * unit, height: baseHeight * unit }]}>
         <Text style={textStyles.label}>

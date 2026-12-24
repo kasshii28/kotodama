@@ -17,7 +17,7 @@ const judgment = {
 };
 
 const request = {
-  nodeId: 'ep01-negotiation-1',
+  nodeId: 'ep01-negotiation-2',
   transcript: ' We have medicine. ',
   attemptId: 'a1',
 };
