@@ -1,9 +1,9 @@
-import { EPISODE_01_SAMPLE } from '@kotodama/shared';
+import { EPISODE_01 } from '@kotodama/shared';
 import { Text } from 'react-native';
 import { Card, Screen, textStyles } from '../../components/ui';
 
 export default function KotodamaBook() {
-  const phrase = EPISODE_01_SAMPLE.nodes[0].modelPhrases[0];
+  const phrase = EPISODE_01.nodes[0].modelPhrases[0];
 
   return (
     <Screen>
