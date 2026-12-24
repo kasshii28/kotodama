@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { DEFAULT_SETTINGS, normalizeSettings, SETTINGS_STORAGE_KEY } from './settings';
 import { createSettingsStore, type SyncKeyValueStorage } from './settingsStore';
 
@@ -88,5 +88,21 @@ describe('createSettingsStore', () => {
     const store = createSettingsStore(memoryStorage());
     store.getState().setSeVolume(2);
     expect(store.getState().seVolume).toBe(1);
+  });
+
+  it('updates state even when persisting fails', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const store = createSettingsStore({
+      ...memoryStorage(),
+      setItemSync: () => {
+        throw new Error('disk full');
+      },
+    });
+
+    store.getState().setTextSize('large');
+
+    expect(store.getState().textSize).toBe('large');
+    expect(warn).toHaveBeenCalledOnce();
+    warn.mockRestore();
   });
 });

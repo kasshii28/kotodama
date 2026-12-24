@@ -44,17 +44,19 @@ export function createSettingsStore(storage: SyncKeyValueStorage) {
     }
   }
 
+  // 保存に失敗しても画面の状態は更新する（その値は次回起動時に復元されない）。
   const persist = (state: AppSettings) => {
-    storage.setItemSync(SETTINGS_STORAGE_KEY, JSON.stringify(pickSettings(state)));
+    try {
+      storage.setItemSync(SETTINGS_STORAGE_KEY, JSON.stringify(pickSettings(state)));
+    } catch (error) {
+      console.warn('設定の保存に失敗しました', error);
+    }
   };
 
-  return createStore<SettingsState>()((set) => {
+  return createStore<SettingsState>()((set, get) => {
     const update = (patch: Partial<AppSettings>) => {
-      set((state) => {
-        const next = { ...state, ...patch };
-        persist(next);
-        return next;
-      });
+      set(patch);
+      persist(get());
     };
     return {
       ...initial,
