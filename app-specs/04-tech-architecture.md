@@ -124,5 +124,5 @@ export type UtteranceJudgeResult = z.infer<typeof UtteranceJudgeResultSchema>;
 | `episode_rewards` | `user_id`, `episode_id`, `base_exp`, `bonus_exp`, `base_gold`, `bonus_gold`, `claimed_at` | `(user_id, episode_id)` 一意制約により初回クリア報酬の重複付与を防止。 |
 | `user_progress` | `user_id`, `episode_id`, `node_id`, `status`, `best_rank` | 進行状況・クリア履歴（クライアント `SELECT` のみ）。 |
 | `kotodama_items` | `user_id`, `phrase_id`, `mastery_level`, `equipped_slot`, `next_review_at` | 言霊帳の熟練度・装備枠・復習予定日（1/3/7日後）。 |
-| `ai_usage_ledger` | `id`, `user_id`, `date_jst`, `month_jst`, `estimated_cost_usd`, `status` | 日次・月次の個人枠および全体予算ロック用の台帳。 |
+| `ai_usage_ledger` | `id`, `user_id`, `attempt_id`, `date_jst`, `month_jst`, `estimated_cost_usd`, `status` | 日次・月次の個人枠および全体予算ロック用の台帳。`(user_id, attempt_id)` 一意制約で二重予約を防ぐ。予約・精算は Service Role 専用の RPC `reserve_ai_judge` / `settle_ai_judge` で行う。 |
 | `global_budget_locks` | `period_key` (`day:YYYY-MM-DD` / `month:YYYY-MM`), `spent_usd`, `limit_usd` | 単一トランザクションで事前枠予約を行うためのロックテーブル。 |
