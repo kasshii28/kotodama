@@ -122,6 +122,35 @@
 | **訓練依頼1：霧の道案内** | 交渉2ターン（門番・相棒・検問所背景を再利用）。道順確認 *"Which way should we go?"* 等。 | `15 EXP / 10 G` | 交渉ループ・Real-life Example追加獲得 |
 | **訓練依頼2：複数ターン護衛戦** | 戦闘2〜3ターン（橋上背景・相棒・霧狼を再利用）。**霧狼HP 5、予告「突進 −1 → 強襲 −2」**。被弾が発生しやすく、`[💧 水を頼む (HP +1)]` が自然に発動。 | `20 EXP / 10 G` | **被弾時の水回復**、**累計EXP 60到達によるLv2成長（最大HP 3→4）**、HP 0時の一括ロールバック無料リトライ |
 
+### 4.1 訓練依頼1『霧の道案内』の台本
+
+- **導入**: 村への届け物を頼まれた。霧で道が見えないので、検問所で道を確かめよう。／相棒: *"Let's ask the guard."*
+
+| ターン | 門番のセリフ | 日本語ミッション | 単語ヒント | お手本2択 | 成功時の返答 |
+| :---: | :--- | :--- | :--- | :--- | :--- |
+| 1 | *"You look lost. Can I help you?"* | 村へ行くには、どの道を行けばいいか尋ねてみよう。 | `Which way` / `go` / `village` | *"Which way should we go?"* / *"Could you tell us the way to the village?"* | *"To the village? Cross the bridge and take the left road."* |
+| 2 | （ターン1の返答） | 村までの距離か、かかる時間を尋ねてみよう。 | `far` / `How long` / `take` | *"Is it far from here?"* / *"How long does it take to get there?"* | *"It's about twenty minutes on foot. Look for the red roof."* |
+
+- **聞き返し**: *"Say that again?"*
+- **クリア**: 相棒 *"Great, now we know the way!"*
+
+| ゲーム内フレーズ | Real-life Example（現実の英文） | 現実の場面 | 現実での和訳 |
+| :--- | :--- | :--- | :--- |
+| *"Which way should we go?"* | *"Which way should I go for the station?"* | 街角・道案内 | 駅へはどちらの道を行けばいいですか？ |
+| *"Could you tell us the way to the village?"* | *"Could you tell me the way to the museum?"* | 旅行先 | 博物館への道を教えていただけますか？ |
+| *"Is it far from here?"* | *"Is the hotel far from here?"* | 旅行先 | ホテルはここから遠いですか？ |
+| *"How long does it take to get there?"* | *"How long does it take to get to the airport?"* | 駅・バス停 | 空港までどのくらいかかりますか？ |
+
+### 4.2 訓練依頼2『霧の橋の夜間護衛』の台本
+
+- **導入**: 夜の霧の橋を渡る馬車の護衛を引き受けた。霧狼は前よりも手ごわい。
+- **相棒**: *"The wolf is back! What's our plan?"*
+- **日本語ミッション**: 相棒に「攻撃」か「回避」を英語で指示して、馬車を守り抜こう！
+- **敵**: 霧狼 HP 5。予告は「突進 −1」→「強襲 −2」の順で、以降は繰り返す。
+- **行動**: 第1話の攻撃（−2、会心 −3）と回避を再利用し、フレーズと Real-life Example も同じ。回避してもそのターンの被弾を防ぐだけで戦闘は続く。護衛・突破の別解は置かない（1ターンで終わるため）。
+- **聞き返し**: 相棒 *"Say that again?"*
+- **クリア**: 相棒 *"The cart is safe. Good job!"*
+
 ---
 
 ## 5. 必要アセット一覧（第1話＋訓練依頼2件 MVP） `[MVP]`
