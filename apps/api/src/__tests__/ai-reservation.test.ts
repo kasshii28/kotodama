@@ -199,6 +199,13 @@ describe('AI 判定の精算', () => {
     expect(await spent('month:2026-12')).toBe(0.0015);
   });
 
+  it('負の実費はエラーにして何も変えない', async () => {
+    const { reservation_id } = await reserve(WED);
+    await expect(settle(reservation_id, -1, false)).rejects.toThrow('actual cost');
+    expect(await ledger()).toEqual([{ status: 'reserved', cost: 0.002 }]);
+    expect(await spent('month:2026-12')).toBe(0.002);
+  });
+
   it('10分以内に5回失敗すると一時的に予約できない', async () => {
     for (let i = 0; i < 5; i += 1) {
       const { reservation_id } = await reserve(WED);

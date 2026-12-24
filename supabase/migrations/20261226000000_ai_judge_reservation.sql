@@ -154,6 +154,10 @@ declare
   v_day_key text;
   v_month_key text;
 begin
+  if p_actual_cost_usd < 0 then
+    raise exception 'actual cost must not be negative';
+  end if;
+
   select * into v_entry from public.ai_usage_ledger where id = p_reservation_id for update;
   if not found or v_entry.status <> 'reserved' then
     return false;
