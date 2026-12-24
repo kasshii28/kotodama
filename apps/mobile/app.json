@@ -8,7 +8,7 @@
     "ios": {
       "bundleIdentifier": "com.kasshii28.kotodama"
     },
-    "plugins": ["expo-router"],
+    "plugins": ["expo-router", "expo-sqlite"],
     "scheme": "kotodama"
   }
 }
