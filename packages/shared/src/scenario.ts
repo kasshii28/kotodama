@@ -46,9 +46,14 @@ export interface BattleAction {
   effect: 'attack' | 'evade' | 'escape';
   enemyDamage: number;
   critical?: { condition: string; enemyDamage: number };
-  /** この行動で戦闘が終わるか */
+  /** 敵HPが残っていても、この行動で戦闘が終わるか（敵HPが0なら常に終わる） */
   endsBattle: boolean;
   phrases: readonly [ModelPhrase, ...ModelPhrase[]];
+}
+
+export interface Telegraph {
+  ja: string;
+  damage: number;
 }
 
 export interface BattleNode extends NodeBase {
@@ -57,7 +62,8 @@ export interface BattleNode extends NodeBase {
   enemy: {
     name: string;
     maxHp: number;
-    telegraph: { ja: string; damage: number };
+    /** ターン順の予告攻撃。末尾まで進んだら先頭に戻る */
+    telegraphs: readonly [Telegraph, ...Telegraph[]];
   };
   actions: readonly [BattleAction, ...BattleAction[]];
   /** 沈黙・意図不明のときの促し。被弾しない */

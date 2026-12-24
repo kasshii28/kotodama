@@ -1,12 +1,5 @@
-import type { BattleNode, Episode, ModelPhrase, NegotiationNode } from './scenario';
-
-const phrase = (
-  en: string,
-  ja: string,
-  example: string,
-  scene: string,
-  exampleJa: string,
-): ModelPhrase => ({ en, ja, realLifeExample: { en: example, scene, ja: exampleJa } });
+import { phrase } from './phrase';
+import type { BattleNode, Episode, NegotiationNode } from './scenario';
 
 const canICross = phrase(
   'Can I cross the bridge?',
@@ -153,7 +146,7 @@ const wolfBattleNode: BattleNode = {
   enemy: {
     name: '霧狼',
     maxHp: 2,
-    telegraph: { ja: '次の行動後に突進 −1', damage: 1 },
+    telegraphs: [{ ja: '次の行動後に突進 −1', damage: 1 }],
   },
   actions: [
     {
