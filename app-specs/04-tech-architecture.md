@@ -118,7 +118,7 @@ export type UtteranceJudgeResult = z.infer<typeof UtteranceJudgeResultSchema>;
 
 | テーブル名 | 主なカラム | 備考・RLS方針 |
 | :--- | :--- | :--- |
-| `users` | `id`, `age_confirmed_at`, `plan_tier`, `exp`, `level`, `gold`, `job_id`, `water_count`, `created_at` | クライアントは本人 `SELECT` のみ。更新はHonoサーバー限定。退会時はCASCADE削除。初期値 `level=1`, `water_count=1`（上限2）。 |
+| `users` | `id`, `age_confirmed_at`, `ai_consent_at`, `plan_tier`, `exp`, `level`, `gold`, `job_id`, `water_count`, `created_at` | クライアントは本人 `SELECT` のみ。更新はHonoサーバー限定。退会時はCASCADE削除。初期値 `level=1`, `water_count=1`（上限2）。 |
 | `quest_runs` | `id`, `user_id`, `episode_id`, `node_id`, `state_json`, `version`, `updated_at` | クエスト進行・戦闘状態・ターン開始スナップショット（無料リトライ復元用）を永続化。 |
 | `turn_attempts` | `user_id`, `run_id`, `turn_no`, `attempt_id`, `result_json`, `created_at` | `(user_id, run_id, turn_no, attempt_id)` 一意制約で通信再送時の再推論を防止。 |
 | `episode_rewards` | `user_id`, `episode_id`, `base_exp`, `bonus_exp`, `base_gold`, `bonus_gold`, `claimed_at` | `(user_id, episode_id)` 一意制約により初回クリア報酬の重複付与を防止。 |
