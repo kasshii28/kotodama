@@ -1,5 +1,6 @@
 import Slider from '@react-native-community/slider';
 import { useRouter } from 'expo-router';
+import { useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Button, Card, Screen, textStyles } from '../../components/ui';
 import { useSettings } from '../../lib/useSettings';
@@ -13,6 +14,14 @@ function VolumeRow({
   value: number;
   onChange: (value: number) => void;
 }) {
+  // ドラッグ中は表示だけを追従させ、保存（onChange）は指を離したときに行う。
+  const [draft, setDraft] = useState<number | null>(null);
+  const sliding = useRef(false);
+  const commit = (next: number) => {
+    setDraft(null);
+    onChange(next);
+  };
+
   return (
     <View style={styles.row}>
       <Text style={styles.rowLabel}>{label}</Text>
@@ -22,10 +31,24 @@ function VolumeRow({
         maximumValue={1}
         step={0.05}
         value={value}
-        onValueChange={onChange}
+        onSlidingStart={() => {
+          sliding.current = true;
+        }}
+        onValueChange={(next) => {
+          // VoiceOver の増減操作は完了イベントが来ないため、その場で保存する。
+          if (sliding.current) {
+            setDraft(next);
+          } else {
+            commit(next);
+          }
+        }}
+        onSlidingComplete={(next) => {
+          sliding.current = false;
+          commit(next);
+        }}
         accessibilityLabel={label}
       />
-      <Text style={styles.value}>{Math.round(value * 100)}%</Text>
+      <Text style={styles.value}>{Math.round((draft ?? value) * 100)}%</Text>
     </View>
   );
 }
