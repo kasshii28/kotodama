@@ -36,11 +36,14 @@ npm exec -w apps/api -- wrangler deploy --dry-run --outdir dist
    - **CI / リリース自動発行**: `develop` / `main` 両ブランチの PR・push で CI を実行し、`main` push の検証成功と**同一 SHA** のみ GitHub Releases を自動発行する。
 3. **GitHub Issue Artifacts（`Add artifact`）登録必須 ＆ UI 変更時の画面 Artifact**: Issue を作成・着手する際は、Issue 本文への記載だけでなく、**必ず GitHub ネイティブの Issue Artifacts（`Add artifact` セクション）に登録**する。
    - **① 全 Issue 共通（必須）**: タイトル（`name`）は **`仕様`**（`type: "generic"`、Markdown 形式）。その Issue の目的・実装方針・対象ファイル・仕様詳細・受入基準をまとめた仕様書を登録し、方針変更時は新規追加ではなく `PATCH` で上書き更新して GitHub の Artifact バージョン履歴を残す。
-   - **② 画面作成・UI 変更がある Issue（追加必須）**: タイトル（`name`）は **`画面仕様`**（`type: "embedded_html"`、外部 CDN 非依存の自己完結型 HTML）。本実装前に **Claude（`build` / `complex` 担当）** でワイヤーフレーム／画面プロトタイプを作成・更新し（リポジトリ側の `app-specs/wireframes/` と同期）、該当 Issue の Artifacts に `画面仕様` として登録（既存がある場合は `PATCH` でバージョン更新）してから本実装・PR 作成へ進む（※GitHub の `embedded_html` サンドボックスでそのままプレビューできるよう、生の JSX ではなく単体で動作する自己完結型 HTML を登録する）。
+   - **② 画面作成・UI 変更がある Issue（追加必須）**: タイトル（`name`）は **`画面仕様`**（`type: "embedded_html"`、外部 CDN 非依存の自己完結型 HTML）。本実装前に **Claude（`build` / `complex` 担当）** でワイヤーフレーム／画面プロトタイプを作成・更新し（リポジトリ側の `app-specs/wireframes/` と同期）、該当 Issue の Artifacts に `画面仕様` として登録（既存がある場合は `PATCH` でバージョン更新）してから本実装・PR 作成へ進む。
+     - **JS ゼロ形式必須**: GitHub `embedded_html` サンドボックスでの空白表示を避けるため、生の JSX や `<script>` を一切使わない **純粋な HTML + CSS（ラジオボタン `:checked` による画面切替など）** で作成・更新する（フル JS 版はローカル参照用として `app-specs/wireframes/index.html` に保持可）。
+     - **変更箇所の赤枠強調**: 追加・更新時は変更対象の動線マップノード・画面内ブロック・ボタンを **赤枠 `#cf222e` 2px 以上 ＋ 薄赤背景 `#fff0f0` ＋ `変更` バッジ等** で強調し、未変更画面は通常枠のままにする。
    - **公式 REST API コマンド例**（`gh` CLI のバージョンに依存せず動作、JSON は標準入力 `--input -` で渡す）:
      - 作成: `gh api -X POST -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2026-03-10" repos/kasshii28/kotodama/issues/<番号>/artifacts --input -`（JSON キー: `name`, `type` [`"generic"` または `"embedded_html"`], `body`）
      - 一覧確認: `gh api -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2026-03-10" repos/kasshii28/kotodama/issues/<番号>/artifacts`
      - バージョン更新: `gh api -X PATCH -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2026-03-10" repos/kasshii28/kotodama/issues/<番号>/artifacts/<artifact_number> --input -`（JSON キー: `name`, `body`）
 4. **細かい分割コミット**: `shared` / `api` / `mobile` / `docs` などのパッケージ・責務単位で論理的に分割し、Conventional Commits 形式でコミットする。
 5. **Co-Authored-By トレーラー必須**: Claude（`light` / `build` / `complex` 担当）が実装・修正をコミットする際は、GitHub の Contributors に Claude が記録されるよう、コミットメッセージ末尾に `Co-Authored-By` トレーラー（例: `Co-Authored-By: Claude <noreply@anthropic.com>`）を必ず付与する。
-6. **PR 前の検証**: `npm run typecheck` と `npm test`（および変更箇所に応じた Expo / Wrangler 検証）の通過を確認してから PR を提出する。
+6. **PR 前の検証 ＆ UI 変更チェックリスト**: `npm run typecheck` と `npm test`（および変更箇所に応じた Expo / Wrangler 検証）の通過を確認してから PR を提出する。UI・画面変更を含む PR 本文には、Windows 環境で iOS ネイティブ画面（`formSheet`・タッチ感・録音/TTS・消音スイッチ・ドット絵 2x/3x 等）を AI が直接確認できないため、必ず **「AI 確認済み」**（`lint` / `typecheck` / `test` / `expo export --platform ios` / ルーティングテスト 等）と **「実機 iPhone 未確認」**（人間確認用チェックリスト）を分けて記載する。
+7. **レビュー指摘修正 ＆ 自動次 Issue 進行**: PR 上の自動レビュー指摘（`[MUST]` / `[IMO]` / `[NITS]` / `[ASK]`）の調査・修正・コミット・push・スレッド返信は Claude（`light` / `build` 担当）に任せる。1 つ手前の Issue が完了したら、続けて次の Issue の実装・PR 作成まで自動で進める。

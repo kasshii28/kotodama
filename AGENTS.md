@@ -44,7 +44,8 @@
   2. **画面作成・UI 変更がある Issue（追加必須）**:
      - **タイトル（`name`）**: **`画面仕様`**（`type: "embedded_html"`、外部 CDN 非依存の自己完結型 HTML）
      - **内容**: 新しい画面の作成、または UI 構成・画面動線の変更を行う場合は、本実装に入る前に **Claude（`build` / `complex` 担当）** でワイヤーフレーム／画面プロトタイプを作成・更新し（リポジトリ側の `app-specs/wireframes/` と同期）、該当 Issue の Artifacts に `画面仕様` として登録（既存がある場合は `PATCH` でバージョン更新）してから本実装および PR 作成へ進んでください。
-     - ※ GitHub の `embedded_html` サンドボックスでそのままプレビューできるよう、生の JSX ではなく単体で動作する自己完結型 HTML を登録してください。
+     - **JS ゼロ形式（純粋な HTML + CSS）必須**: GitHub の `embedded_html` サンドボックス上で `<script>` 依存の HTML が空白になる問題を避けるため、Issue に登録する `画面仕様` Artifact は生の JSX や `<script>` を一切使わない **純粋な HTML + CSS（ラジオボタン `:checked` による画面切替など）** で作成・更新してください（フル JS 版プロトタイプはローカル参照用として `app-specs/wireframes/index.html` に保持可）。
+     - **変更箇所の赤枠強調（差分ハイライト）**: `画面仕様` Artifact を Issue に追加・更新する際は、どの画面・どの UI 要素が変わったかが一目で分かるよう、変更対象の動線マップノード・画面内ブロック・ボタンを他と違う目立つ色（**赤枠 `#cf222e` 2px 以上 ＋ 薄赤背景 `#fff0f0` ＋ `変更` バッジ等**）で強調してください（未変更の画面は通常枠のまま）。
 - **REST API コマンド例（`gh` CLI のバージョンに依存せず確実に動作する公式 REST API / 標準入力 `--input -` で JSON を渡す方法）**:
   - **作成**:
     ```bash
@@ -80,3 +81,12 @@
     - `npm exec -w apps/mobile -- expo export --platform ios --output-dir dist`
   - `apps/api` 変更時:
     - `npm exec -w apps/api -- wrangler deploy --dry-run --outdir dist`
+- **UI / 画面変更 PR での「AI 確認済み / 実機 iPhone 未確認」チェックリスト必須化**:
+  - Windows 環境では iOS ネイティブ画面（`formSheet` 表示・タッチ感・録音/TTS・消音スイッチ・ドット絵実倍率 2x/3x 等）を AI から直接撮影できないため、UI・画面変更を含む PR 本文には必ず以下を明確に分けて記載してください。
+    - **AI 確認済み**: `lint` / `typecheck` / `test` / `expo export --platform ios` / ルーティングテスト など、AI が自動実行・確認した項目
+    - **実機 iPhone 未確認**: 人間が実機 iPhone で確認すべき項目のチェックリスト
+
+### 7. PR レビュー指摘修正の担当と自動次 Issue 進行
+
+- PR 上の自動レビュー指摘（`[MUST]` / `[IMO]` / `[NITS]` / `[ASK]`）の調査・修正は **Claude（`light` / `build` 担当）** に任せ、修正コミット・push・該当レビュースレッドへの返信まで実施してください。
+- 1 つ手前の Issue が完了したら、続けて次の Issue の実装・PR 作成まで自動で進行してください。
