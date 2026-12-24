@@ -1,26 +1,7 @@
 /// <reference types="node" />
-import { readdirSync, readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { PGlite } from '@electric-sql/pglite';
+import type { PGlite } from '@electric-sql/pglite';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-
-const HERE = dirname(fileURLToPath(import.meta.url));
-const MIGRATIONS = resolve(HERE, '../../../../supabase/migrations');
-
-// Supabase が用意するロール・auth スキーマ・既定権限の最小の代替
-const SUPABASE_STUB = `
-  create role anon nologin;
-  create role authenticated nologin;
-  create role service_role nologin bypassrls;
-  create schema auth;
-  create table auth.users (id uuid primary key);
-  create function auth.uid() returns uuid language sql stable as
-    $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
-  grant usage on schema public, auth to anon, authenticated, service_role;
-  alter default privileges in schema public
-    grant all on tables to anon, authenticated, service_role;
-`;
+import { createTestDb } from './testDb';
 
 const ALICE = '00000000-0000-0000-0000-00000000000a';
 const BOB = '00000000-0000-0000-0000-00000000000b';
@@ -48,8 +29,9 @@ const seed = (userId: string) => `
   insert into public.user_progress (user_id, episode_id, node_id, status)
     values ('${userId}', 'ep01', 'ep01-battle-1', 'cleared');
   insert into public.kotodama_items (user_id, phrase_id) values ('${userId}', 'watch-out');
-  insert into public.ai_usage_ledger (user_id, date_jst, month_jst, estimated_cost_usd, status)
-    values ('${userId}', '2026-12-25', '2026-12', 0.002, 'settled');
+  insert into public.ai_usage_ledger
+      (user_id, attempt_id, date_jst, month_jst, estimated_cost_usd, status)
+    values ('${userId}', 'a1', '2026-12-25', '2026-12', 0.002, 'settled');
 `;
 
 let db: PGlite;
@@ -64,11 +46,7 @@ async function asRole(role: 'anon' | 'authenticated', userId: string, sql: strin
 }
 
 beforeAll(async () => {
-  db = await PGlite.create();
-  await db.exec(SUPABASE_STUB);
-  for (const name of readdirSync(MIGRATIONS).sort()) {
-    await db.exec(readFileSync(resolve(MIGRATIONS, name), 'utf8'));
-  }
+  db = await createTestDb();
   await db.exec(seed(ALICE) + seed(BOB));
   await db.exec(
     "insert into public.global_budget_locks (period_key, limit_usd) values ('day:2026-12-25', 2)",
