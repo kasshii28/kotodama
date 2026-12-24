@@ -1,7 +1,8 @@
 -- AI 判定枠と全体予算の事前予約・精算（app-specs/05 3章）。
 -- API は AI を呼ぶ前に reserve_ai_judge、呼んだ後に settle_ai_judge を RPC で実行する。
 
--- 同じ attempt の二重予約を防ぐ
+-- 同じ attempt の二重予約を防ぐ。
+-- default のない not null 列のため、台帳が空であることを前提にする（行があると適用に失敗する）
 alter table public.ai_usage_ledger
   add column attempt_id text not null,
   add constraint ai_usage_ledger_user_attempt_key unique (user_id, attempt_id);
