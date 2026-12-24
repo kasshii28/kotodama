@@ -69,6 +69,7 @@ create table public.kotodama_items (
   equipped_slot smallint check (equipped_slot between 1 and 4),
   next_review_at timestamptz,
   primary key (user_id, phrase_id),
+  -- 未装備（null）は何件でも可。スロットを入れ替えるときは、サーバー側で先に null に戻す
   unique (user_id, equipped_slot)
 );
 
