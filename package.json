@@ -9,7 +9,7 @@
   ],
   "scripts": {
     "typecheck": "npm run typecheck --workspaces",
-    "test": "vitest run packages/shared apps/api",
+    "test": "vitest run",
     "dev:api": "npm run dev -w apps/api",
     "dev:mobile": "npm run dev -w apps/mobile",
     "lint": "biome check .",

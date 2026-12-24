@@ -9,7 +9,11 @@ export default defineConfig({
     },
   },
   test: {
-    include: ['packages/shared/src/**/*.test.ts', 'apps/api/src/**/*.test.ts'],
+    include: [
+      'packages/shared/src/**/*.test.ts',
+      'apps/api/src/**/*.test.ts',
+      'apps/mobile/**/*.test.ts',
+    ],
     environment: 'node',
   },
 });
