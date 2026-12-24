@@ -70,7 +70,7 @@ export async function resolveJudgment(
     isSubset(node.requiredConditions, judgment.fulfilled_conditions);
 
   // 進行可否と返答台本が矛盾する場合も安全側に倒す
-  if (matched !== (judgment.reply_id === node.successReplyId)) return rejected;
+  if (matched !== node.successReplyIds.includes(judgment.reply_id)) return rejected;
 
   return { matched, judgment };
 }

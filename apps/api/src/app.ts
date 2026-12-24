@@ -1,5 +1,5 @@
 import {
-  EPISODE_01_SAMPLE,
+  EPISODE_01,
   JudgeTurnRequestSchema,
   type JudgeTurnResponse,
   type NegotiationNode,
@@ -10,7 +10,8 @@ import { resolveJudgment } from './judge';
 import { stubJudgeProvider } from './stubProvider';
 
 const nodes = new Map<string, NegotiationNode>(
-  EPISODE_01_SAMPLE.nodes.map((node) => [node.nodeId, node]),
+  // 戦闘ノードの判定は後続の API 実装（#6）で扱う
+  EPISODE_01.nodes.filter((node) => node.kind === 'negotiation').map((node) => [node.nodeId, node]),
 );
 
 export function createApp(judgeProvider: TurnJudgeProvider = stubJudgeProvider) {

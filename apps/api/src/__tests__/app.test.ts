@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import app, { createApp } from '../index';
 
 const validBody = {
-  nodeId: 'ep01-negotiation-1',
+  nodeId: 'ep01-negotiation-2',
   transcript: "It's an emergency. We have medicine.",
   attemptId: 'attempt-1',
 };
@@ -58,6 +58,22 @@ describe('POST /turns/judge', () => {
       trustDelta: 1,
       judgment: { intent: 'explain_emergency', reply_id: 'gate_open' },
     });
+  });
+
+  it('通行許可のノードは許可を求めれば進行する', async () => {
+    const res = await post(app, {
+      ...validBody,
+      nodeId: 'ep01-negotiation-1',
+      transcript: 'Can I cross the bridge?',
+    });
+    expect(await res.json()).toMatchObject({
+      matched: true,
+      judgment: { intent: 'ask_permission', reply_id: 'gate_ask_reason' },
+    });
+  });
+
+  it('戦闘ノードはまだ判定対象外で 404', async () => {
+    expect((await post(app, { ...validBody, nodeId: 'ep01-battle-1' })).status).toBe(404);
   });
 
   it.each(['{', '', { ...validBody, transcript: '  ' }, { ...validBody, extra: true }])(
